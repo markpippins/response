@@ -1,0 +1,6 @@
+{
+  "name": "Job Application & Recruiter Manager",
+  "description": "Track job applications, parse Gmail for recruiter contacts using Gemini AI, sync interviews with Google Calendar, manage recruiter contacts, and automate follow-ups.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
