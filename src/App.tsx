@@ -17,6 +17,9 @@ import {
   Lock,
   ChevronRight,
   Share2,
+  Sun,
+  Moon,
+  Shield,
 } from 'lucide-react';
 import {
   JobApplication,
@@ -26,6 +29,7 @@ import {
   FollowUpRule,
   ApplicationStatus,
   TimelineEvent,
+  ThemeMode,
 } from './types';
 import { ResumeManager } from './components/ResumeManager';
 import { ApplicationDashboard } from './components/ApplicationDashboard';
@@ -260,6 +264,16 @@ export default function App() {
     const saved = localStorage.getItem('marcus_followup_rule');
     return saved ? JSON.parse(saved) : INITIAL_RULE;
   });
+
+  // Theme Mode State ('light' | 'dark' | 'steel')
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    const saved = localStorage.getItem('pippins_theme_mode');
+    return (saved as ThemeMode) || 'light';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('pippins_theme_mode', theme);
+  }, [theme]);
 
   // Google Workspace OAuth State
   const [isWorkspaceConnected, setIsWorkspaceConnected] = useState(false);
@@ -606,7 +620,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/80 text-slate-900 font-sans flex flex-col">
+    <div data-theme={theme} className="min-h-screen bg-app-root bg-slate-100/80 text-slate-900 font-sans flex flex-col transition-colors duration-200">
       {/* Top Banner Message */}
       {bannerMessage && (
         <div className="bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-4 py-2.5 text-xs font-semibold flex items-center justify-between shadow-sm">
@@ -665,14 +679,55 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Tools: Google Workspace OAuth Button & AI JD Analyzer */}
+          {/* Right Tools: Theme Switcher, Google Workspace OAuth Button & AI JD Analyzer */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Theme Selector (Light, Dark, Steel) */}
+            <div className="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200 gap-0.5 shadow-2xs">
+              <button
+                onClick={() => setTheme('light')}
+                title="Switch to Light Mode"
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  theme === 'light'
+                    ? 'bg-white text-amber-600 shadow-xs ring-1 ring-amber-300/50'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">Light</span>
+              </button>
+              <button
+                onClick={() => setTheme('dark')}
+                title="Switch to Dark Mode"
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  theme === 'dark'
+                    ? 'bg-slate-800 text-indigo-400 shadow-xs ring-1 ring-indigo-500/50'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">Dark</span>
+              </button>
+              <button
+                onClick={() => setTheme('steel')}
+                title="Switch to Steel Metallic Mode"
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  theme === 'steel'
+                    ? 'bg-slate-700 text-cyan-300 shadow-xs ring-1 ring-cyan-400/50'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">Steel</span>
+              </button>
+            </div>
+
             <button
               onClick={() => setShowAIModal(true)}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Tailor Resume with AI</span>
+              <span className="hidden sm:inline">Tailor Resume with AI</span>
+              <span className="sm:hidden">AI Tailor</span>
             </button>
 
             {isWorkspaceConnected ? (

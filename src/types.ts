@@ -119,3 +119,5 @@ export interface GoogleWorkspaceStatus {
   hasContactsAccess: boolean;
   hasCalendarAccess: boolean;
 }
+
+export type ThemeMode = 'light' | 'dark' | 'steel';

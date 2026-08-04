@@ -1,1 +1,181 @@
 @import "tailwindcss";
+
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ==========================================================================
+   DARK THEME OVERRIDES ([data-theme="dark"])
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] .bg-app-root {
+  background-color: #0b0f19 !important;
+  color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] header {
+  background-color: #111827 !important;
+  border-color: #1f2937 !important;
+}
+
+[data-theme="dark"] nav {
+  border-color: #1f2937 !important;
+}
+
+[data-theme="dark"] .bg-white {
+  background-color: #111827 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .bg-slate-50,
+[data-theme="dark"] .bg-slate-100,
+[data-theme="dark"] .bg-slate-100\/80,
+[data-theme="dark"] .bg-slate-100\/90 {
+  background-color: #1f2937 !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .bg-slate-50\/50,
+[data-theme="dark"] .bg-slate-100\/50 {
+  background-color: rgba(31, 41, 55, 0.5) !important;
+}
+
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-slate-300,
+[data-theme="dark"] .border-slate-100 {
+  border-color: #374151 !important;
+}
+
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-slate-800,
+[data-theme="dark"] .text-slate-700 {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .text-slate-600,
+[data-theme="dark"] .text-slate-500 {
+  color: #9ca3af !important;
+}
+
+[data-theme="dark"] .text-slate-400 {
+  color: #6b7280 !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: #1f2937 !important;
+  color: #f8fafc !important;
+  border-color: #374151 !important;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #6b7280 !important;
+}
+
+/* Modals & Dialogs in dark mode */
+[data-theme="dark"] .bg-white\/90,
+[data-theme="dark"] .bg-white\/80,
+[data-theme="dark"] .bg-white\/70 {
+  background-color: rgba(17, 24, 39, 0.95) !important;
+}
+
+
+/* ==========================================================================
+   STEEL THEME OVERRIDES ([data-theme="steel"])
+   Industrial Metallic Steel Blue Palette
+   ========================================================================== */
+[data-theme="steel"] {
+  color-scheme: dark;
+}
+
+[data-theme="steel"] body,
+[data-theme="steel"] .bg-app-root {
+  background-color: #182232 !important;
+  color: #f1f5f9 !important;
+}
+
+[data-theme="steel"] header {
+  background-color: #222f43 !important;
+  border-color: #33435c !important;
+}
+
+[data-theme="steel"] nav {
+  border-color: #33435c !important;
+}
+
+[data-theme="steel"] .bg-white {
+  background-color: #222f43 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="steel"] .bg-slate-50,
+[data-theme="steel"] .bg-slate-100,
+[data-theme="steel"] .bg-slate-100\/80,
+[data-theme="steel"] .bg-slate-100\/90 {
+  background-color: #2d3d56 !important;
+  color: #f1f5f9 !important;
+}
+
+[data-theme="steel"] .border-slate-200,
+[data-theme="steel"] .border-slate-300,
+[data-theme="steel"] .border-slate-100 {
+  border-color: #3f5270 !important;
+}
+
+[data-theme="steel"] .text-slate-900,
+[data-theme="steel"] .text-slate-800,
+[data-theme="steel"] .text-slate-700 {
+  color: #f8fafc !important;
+}
+
+[data-theme="steel"] .text-slate-600,
+[data-theme="steel"] .text-slate-500 {
+  color: #a0aec0 !important;
+}
+
+[data-theme="steel"] .text-slate-400 {
+  color: #718096 !important;
+}
+
+[data-theme="steel"] input,
+[data-theme="steel"] textarea,
+[data-theme="steel"] select {
+  background-color: #2d3d56 !important;
+  color: #f8fafc !important;
+  border-color: #3f5270 !important;
+}
+
+[data-theme="steel"] input::placeholder,
+[data-theme="steel"] textarea::placeholder {
+  color: #a0aec0 !important;
+}
+
+[data-theme="steel"] .bg-indigo-600 {
+  background-color: #0284c7 !important; /* Steel Cyan/Blue */
+}
+
+[data-theme="steel"] .hover\:bg-indigo-700:hover {
+  background-color: #0369a1 !important;
+}
+
+[data-theme="steel"] .text-indigo-600,
+[data-theme="steel"] .text-indigo-700 {
+  color: #38bdf8 !important;
+}
+
+[data-theme="steel"] .bg-indigo-50,
+[data-theme="steel"] .bg-indigo-100 {
+  background-color: #1e293b !important;
+  color: #38bdf8 !important;
+}
+
+[data-theme="steel"] .border-indigo-200,
+[data-theme="steel"] .border-indigo-300 {
+  border-color: #0284c7 !important;
+}
