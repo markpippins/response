@@ -20,6 +20,7 @@ import {
   Sun,
   Moon,
   Shield,
+  BellRing,
 } from 'lucide-react';
 import {
   JobApplication,
@@ -32,12 +33,14 @@ import {
   ThemeMode,
 } from './types';
 import { ResumeManager } from './components/ResumeManager';
+import { useInterviewNotifications } from './hooks/useInterviewNotifications';
 import { ApplicationDashboard } from './components/ApplicationDashboard';
 import { RecruiterContactList } from './components/RecruiterContactList';
 import { InterviewCalendarSync } from './components/InterviewCalendarSync';
 import { RecruiterFollowUpManager } from './components/RecruiterFollowUpManager';
+import { GmailInbox } from './components/GmailInbox';
 
-type ActiveTab = 'applications' | 'resumes' | 'recruiters' | 'interviews' | 'followup';
+type ActiveTab = 'gmail' | 'applications' | 'resumes' | 'recruiters' | 'interviews' | 'followup';
 
 // Initial default state for Marcus Pippins
 const INITIAL_RESUMES: ResumeFile[] = [
@@ -243,7 +246,8 @@ Marcus Pippins`,
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('applications');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('gmail');
+
   const [resumes, setResumes] = useState<ResumeFile[]>(() => {
     const saved = localStorage.getItem('marcus_resumes');
     return saved ? JSON.parse(saved) : INITIAL_RESUMES;
@@ -260,6 +264,9 @@ export default function App() {
     const saved = localStorage.getItem('marcus_interviews');
     return saved ? JSON.parse(saved) : INITIAL_INTERVIEWS;
   });
+
+  // Global 30-minute interview browser notification helper
+  const { upcoming30MinAlerts } = useInterviewNotifications(interviews);
   const [followUpRule, setFollowUpRule] = useState<FollowUpRule>(() => {
     const saved = localStorage.getItem('marcus_followup_rule');
     return saved ? JSON.parse(saved) : INITIAL_RULE;
@@ -753,6 +760,21 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex space-x-1 sm:space-x-4 border-t border-slate-100 pt-1 overflow-x-auto">
             <button
+              onClick={() => setActiveTab('gmail')}
+              className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
+                activeTab === 'gmail'
+                  ? 'border-red-600 text-red-600 bg-red-50/50'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              <Mail className="w-4 h-4 text-red-600" />
+              <span>Gmail Inbox</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-extrabold">
+                Live
+              </span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('applications')}
               className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
                 activeTab === 'applications'
@@ -790,7 +812,7 @@ export default function App() {
 
             <button
               onClick={() => setActiveTab('interviews')}
-              className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
+              className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-all whitespace-nowrap relative ${
                 activeTab === 'interviews'
                   ? 'border-indigo-600 text-indigo-600 bg-indigo-50/50'
                   : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -798,6 +820,12 @@ export default function App() {
             >
               <CalendarIcon className="w-4 h-4" />
               <span>Interviews ({interviews.length})</span>
+              {upcoming30MinAlerts.length > 0 && (
+                <span className="flex h-2 w-2 relative" title="Interview starting within 30 mins!">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                </span>
+              )}
             </button>
 
             <button
@@ -838,7 +866,17 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        {activeTab === 'gmail' && (
+          <GmailInbox
+            onExtractToPipeline={handleAddApplication}
+            onScheduleInterview={handleAddInterview}
+            resumes={resumes}
+            isWorkspaceConnected={isWorkspaceConnected}
+          />
+        )}
+
         {activeTab === 'applications' && (
+
           <ApplicationDashboard
             applications={filteredApplications}
             onAddApplication={handleAddApplication}

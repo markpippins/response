@@ -121,3 +121,28 @@ export interface GoogleWorkspaceStatus {
 }
 
 export type ThemeMode = 'light' | 'dark' | 'steel';
+
+export interface GmailMessage {
+  id: string;
+  threadId?: string;
+  from: string;
+  senderName?: string;
+  senderEmail?: string;
+  to: string;
+  subject: string;
+  snippet: string;
+  body: string;
+  date: string;
+  isRead: boolean;
+  isStarred: boolean;
+  isImportant?: boolean;
+  folder: 'inbox' | 'starred' | 'sent' | 'drafts' | 'recruiters' | 'trash' | 'archive';
+  labels: string[];
+  avatarUrl?: string;
+  hasAttachments?: boolean;
+  attachmentName?: string;
+  jobMatchScore?: number;
+  jobCompany?: string;
+  jobRole?: string;
+  suggestedAction?: 'reply' | 'schedule' | 'extract' | 'accept_offer';
+}

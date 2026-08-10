@@ -14,8 +14,12 @@ import {
   Building2,
   Briefcase,
   Trash2,
+  Bell,
+  BellRing,
+  ArrowUpDown,
 } from 'lucide-react';
 import { InterviewSchedule, JobApplication } from '../types';
+import { useInterviewNotifications } from '../hooks/useInterviewNotifications';
 
 interface InterviewCalendarSyncProps {
   interviews: InterviewSchedule[];
@@ -37,6 +41,11 @@ export const InterviewCalendarSync: React.FC<InterviewCalendarSyncProps> = ({
   const [showAddModal, setShowAddModal] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sortMode, setSortMode] = useState<'chronological' | 'company'>('chronological');
+
+  // Notification helper
+  const { permission, requestPermission, sendTestNotification, upcoming30MinAlerts } =
+    useInterviewNotifications(interviews);
 
   // New interview form
   const [title, setTitle] = useState('');
@@ -50,6 +59,13 @@ export const InterviewCalendarSync: React.FC<InterviewCalendarSyncProps> = ({
   const [notes, setNotes] = useState('System architecture and React coding challenge');
 
   const sortedInterviews = [...interviews].sort((a, b) => {
+    if (sortMode === 'company') {
+      const compA = (a.company || '').toLowerCase();
+      const compB = (b.company || '').toLowerCase();
+      if (compA !== compB) {
+        return compA.localeCompare(compB);
+      }
+    }
     return new Date(`${a.date}T${a.time}`).getTime() - new Date(`${b.date}T${b.time}`).getTime();
   });
 
@@ -98,23 +114,83 @@ export const InterviewCalendarSync: React.FC<InterviewCalendarSyncProps> = ({
         </div>
       )}
 
-      {/* Top Controls */}
+      {/* 30-Minute Upcoming Interview Alert Banner */}
+      {upcoming30MinAlerts.length > 0 && (
+        <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-4 rounded-2xl shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-3 animate-pulse">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <BellRing className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="bg-white text-orange-600 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">
+                  Starting Soon
+                </span>
+                <h4 className="font-bold text-sm">
+                  Upcoming Interview in {upcoming30MinAlerts[0].minutesRemaining} minute{upcoming30MinAlerts[0].minutesRemaining === 1 ? '' : 's'}!
+                </h4>
+              </div>
+              <p className="text-xs text-amber-100 font-medium mt-0.5">
+                {upcoming30MinAlerts[0].interview.title} ({upcoming30MinAlerts[0].interview.company}) at {upcoming30MinAlerts[0].interview.time}
+              </p>
+            </div>
+          </div>
+          {upcoming30MinAlerts[0].interview.meetingLink && (
+            <a
+              href={upcoming30MinAlerts[0].interview.meetingLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white text-orange-600 hover:bg-amber-50 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition self-stretch md:self-auto justify-center"
+            >
+              <Video className="w-4 h-4" />
+              <span>Join Meeting Now</span>
+              <ExternalLink className="w-3.5 h-3.5 ml-1" />
+            </a>
+          )}
+        </div>
+      )}
+
+      {/* Top Controls & Browser Notification Helper */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h3 className="font-bold text-slate-800 text-base">Google Calendar Interview Schedule</h3>
-          <p className="text-xs text-slate-500">
-            Automatically syncs recruiter screens, technical deep dives, and onsite interviews
+          <div className="flex items-center gap-2">
+            <h3 className="font-bold text-slate-800 text-base">Google Calendar Interview Schedule</h3>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+              <Bell className="w-3 h-3" /> 30-Min Alerts Active
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Automatically alerts you 30 minutes before recruiter calls, technical rounds & onsite interviews.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+          {permission === 'granted' ? (
+            <button
+              onClick={sendTestNotification}
+              title="Test browser notification"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition"
+            >
+              <Bell className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Test Alert</span>
+            </button>
+          ) : (
+            <button
+              onClick={requestPermission}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold border border-amber-300 transition"
+            >
+              <BellRing className="w-3.5 h-3.5 text-amber-700" />
+              <span>Enable Browser Alerts</span>
+            </button>
+          )}
+
           <button
             onClick={onSyncCalendar}
             disabled={isSyncing}
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>{isSyncing ? 'Syncing Calendar...' : 'Sync with Calendar'}</span>
+            <span>{isSyncing ? 'Syncing...' : 'Sync Calendar'}</span>
           </button>
 
           <button
@@ -123,6 +199,43 @@ export const InterviewCalendarSync: React.FC<InterviewCalendarSyncProps> = ({
           >
             <Plus className="w-4 h-4" />
             <span>Schedule Interview</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Sorting Control Bar */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-3.5 px-4 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <ArrowUpDown className="w-4 h-4 text-indigo-600" />
+          <span className="text-xs font-bold text-slate-700">Sort Interviews:</span>
+          <span className="text-[11px] font-medium text-slate-400">
+            ({sortedInterviews.length} upcoming round{sortedInterviews.length === 1 ? '' : 's'})
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 w-full sm:w-auto">
+          <button
+            onClick={() => setSortMode('chronological')}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+              sortMode === 'chronological'
+                ? 'bg-white text-indigo-700 shadow-2xs border border-slate-200'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>Chronological</span>
+          </button>
+
+          <button
+            onClick={() => setSortMode('company')}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+              sortMode === 'company'
+                ? 'bg-white text-indigo-700 shadow-2xs border border-slate-200'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Building2 className="w-3.5 h-3.5" />
+            <span>By Company</span>
           </button>
         </div>
       </div>
